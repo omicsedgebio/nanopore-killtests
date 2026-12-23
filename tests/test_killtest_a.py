@@ -104,3 +104,25 @@ def test_injected_barcode_shift_passes(tmp_path):
     assert "E1_gene_polyA/barcode/DRB" in res["passed"]
     assert "E3_SIRV_polyA/barcode/DRB" in res["passed"]
     assert res["E3_SIRV_polyA"]["barcode"]["DRB"]["rep1"]["level"] == "barcode03"
+
+
+def test_retry_recovers_from_transient_errors(monkeypatch):
+    from killtest_a import sample
+
+    monkeypatch.setattr(sample.time, "sleep", lambda s: None)
+    calls = {"n": 0}
+
+    def flaky():
+        calls["n"] += 1
+        if calls["n"] < 3:
+            raise ConnectionResetError(104, "Connection reset by peer")
+        return "ok"
+
+    assert sample.retry(flaky, what="test") == "ok"
+    assert calls["n"] == 3
+
+    def always_fails():
+        raise OSError("truncated file")
+
+    with pytest.raises(OSError):
+        sample.retry(always_fails, what="test")

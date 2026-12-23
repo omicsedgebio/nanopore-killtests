@@ -10,6 +10,7 @@ candidate m6A sites). Streams the public BAM by HTTPS range requests; nothing el
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import os
 import subprocess
@@ -128,9 +129,11 @@ def sample_genes(unit, bam_url, genes_bed, cand, frac, max_genes):
                 got.append((read.query_name, features(read, rgs, unit, "gene", gid),
                             [(f"{chrom}:{r}:{strand}", v) for r, v in m6a_calls(read, sites)]))
         except (OSError, RuntimeError):
-            if handle["bam"] is not None:
-                handle["bam"].close()
-            handle["bam"] = None
+            # closing a reset connection can itself raise; drop the handle either way
+            bam, handle["bam"] = handle["bam"], None
+            if bam is not None:
+                with contextlib.suppress(OSError):
+                    bam.close()
             raise
         return got
 
@@ -141,7 +144,8 @@ def sample_genes(unit, bam_url, genes_bed, cand, frac, max_genes):
                 kept[rid] = feat
                 calls[rid] = cl
     if handle["bam"] is not None:
-        handle["bam"].close()
+        with contextlib.suppress(OSError):
+            handle["bam"].close()
     dup = {r for r, n in seen.items() if n > 1}
     return [v for r, v in kept.items() if r not in dup], {r: v for r, v in calls.items() if r not in dup}, rgs
 
