@@ -31,9 +31,9 @@ jobs:
       - name: Gene set and SIRV reference
         run: |
           mkdir -p prep
-          curl -sSf -o prep/gencode.gtf.gz https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_49/gencode.v49.basic.annotation.gtf.gz
+          curl -sSf --retry 5 --retry-all-errors --retry-delay 30 -o prep/gencode.gtf.gz https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_49/gencode.v49.basic.annotation.gtf.gz
           python -m killtest_a.genes prep/gencode.gtf.gz prep/genes.bed
-          curl -sSfL -o sirv.zip https://www.lexogen.com/wp-content/uploads/2021/06/SIRV_Set4_Norm_Sequences_20210507.zip
+          curl -sSfL --retry 5 --retry-all-errors --retry-delay 30 -o sirv.zip https://www.lexogen.com/wp-content/uploads/2021/06/SIRV_Set4_Norm_Sequences_20210507.zip
           unzip -q sirv.zip -d sirvz
           cp sirvz/*/SIRV_ERCC_longSIRV_multi-fasta_20210507.fasta prep/sirv.fa
           sha256sum prep/genes.bed prep/sirv.fa prep/gencode.gtf.gz | tee prep/inputs.sha256
