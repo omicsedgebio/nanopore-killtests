@@ -8,7 +8,10 @@ dependencies = ["pysam>=0.22", "numpy>=1.26", "pandas>=2.1", "scipy>=1.11"]
 dev = ["pytest>=8", "ruff>=0.5"]
 
 [tool.setuptools]
-packages = ["killtest_a", "killtest_b", "killtest_c", "killtest_c2a"]
+packages = ["killtest_a", "killtest_b", "killtest_c", "killtest_c2a", "killtest_c2b"]
+
+[tool.setuptools.package-data]
+killtest_c2b = ["*.tsv"]
 
 [tool.ruff]
 line-length = 140
