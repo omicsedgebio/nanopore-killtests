@@ -25,6 +25,7 @@
 | **A** | When the *same* RNA is sequenced, do barcodes or run conditions change the measurements? | ✅ done: no barcode or run effect ([result](#result)) |
 | B | How much RNA modification is missed when the base itself is misread? | ❌ done: too little to matter ([result](#test-b-result)) |
 | C | Are some modification calls just "echoes" of a real one next door? | ❌ done: echoes are real, but no better flagger ([result](#test-c-result)) |
+| C2a | Do Dorado's newer (v2) modification models remove those echoes? | ⏳ protocol locked ([PROTOCOL_C2a.md](PROTOCOL_C2a.md)); runs on a free Colab GPU: [notebook](notebooks/killtest_c2a_colab.ipynb) · [open in Colab](https://colab.research.google.com/github/omicsedgebio/nanopore-killtests/blob/main/notebooks/killtest_c2a_colab.ipynb) |
 
 ---
 
