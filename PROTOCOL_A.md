@@ -73,4 +73,5 @@ GitHub Actions only (public repo, free runners). Streams region slices and bedMe
 
 ## Deviations
 
-None yet.
+1. 2026-12-22, before any measurement data were analysed (clarification). For well, time and speed, "both flow cells" means the two flow cells of one kit. The DRB pair (PBM60157, PBK76730) and the RNA004 pair (PBK76718, PBK77354) are evaluated separately, and the factor passes if either pair meets the rule. This gives two chances instead of one, a mild loosening that is reported with the result. Time and speed thirds are cut on each flow cell's gene reads and applied unchanged to its SIRV reads and m6A calls. Barcode applies to DRB only; kit uses the pairings DRB rep1–RNA rep1 and DRB rep2–RNA rep2. The RNA004 25% SIRV subsample uses `samtools view --subsample 0.25 --subsample-seed 1` (hash of read name).
+2. 2026-12-22, before analysis. The gene band 1,000–5,000 reads in barcode01 gives fewer than 400 genes (309 before chromosome filtering), so all eligible genes are used, as the rule allows.
