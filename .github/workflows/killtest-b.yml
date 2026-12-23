@@ -1,0 +1,74 @@
+name: killtest-b
+# Kill test B (PROTOCOL_B.md): miscall-aware inosine / pseU stoichiometry.
+# Public ONT open data only (four ~0.1 GB BAMs). Stores only per-site category counts.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: killtest-b
+  cancel-in-progress: false
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - {sample: Inosine, target: Inosine}
+          - {sample: control_A, target: Inosine}
+          - {sample: pseU, target: pseU}
+          - {sample: control_U, target: pseU}
+    defaults:
+      run:
+        shell: bash -elo pipefail {0}
+    env:
+      BASE: https://ont-open-data.s3.amazonaws.com/rna-mod-validation-all5mer-2026.07
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-name: kt
+          create-args: python=3.11 pysam numpy scipy samtools htslib
+          condarc: |
+            channels: [conda-forge, bioconda]
+            channel_priority: strict
+      - run: pip install --no-deps -e .
+      - name: Download BAM and truth sites
+        run: |
+          curl -sSf --retry 5 --retry-all-errors --retry-delay 30 -o in.bam "$BASE/basecalls/${{ matrix.sample }}.bam"
+          curl -sSf --retry 5 --retry-all-errors --retry-delay 30 -o sites.bed "$BASE/references/${{ matrix.target }}_positions.bed"
+          samtools quickcheck in.bam
+          sha256sum in.bam sites.bed | tee ${{ matrix.sample }}.inputs.sha256
+          wc -l sites.bed
+      - name: Count categories at truth sites
+        run: |
+          mkdir -p counts
+          python -m killtest_b.extract in.bam sites.bed ${{ matrix.target }} counts/${{ matrix.sample }}.counts.tsv
+          cp ${{ matrix.sample }}.inputs.sha256 counts/
+          test "$(wc -l < counts/${{ matrix.sample }}.counts.tsv)" -eq 257
+      - uses: actions/upload-artifact@v4
+        with: {name: 'counts-${{ matrix.sample }}', path: counts/}
+  analyze:
+    needs: extract
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash -elo pipefail {0}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-name: kt
+          create-args: python=3.11 pysam numpy scipy samtools htslib
+          condarc: |
+            channels: [conda-forge, bioconda]
+            channel_priority: strict
+      - run: pip install --no-deps -e .
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'counts-*', path: counts, merge-multiple: true}
+      - run: ls -la counts
+      - run: python -m killtest_b.analyze counts results | tee -a "$GITHUB_STEP_SUMMARY"
+      - run: cp counts/*.tsv counts/*.sha256 results/
+      - uses: actions/upload-artifact@v4
+        with: {name: results-b, path: results/}
