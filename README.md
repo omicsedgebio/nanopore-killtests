@@ -27,6 +27,7 @@
 | B | How much RNA modification is missed when the base itself is misread? | ❌ done: too little to matter ([result](#test-b-result)) |
 | C | Are some modification calls just "echoes" of a real one next door? | ❌ done: echoes are real, but no better flagger ([result](#test-c-result)) |
 | C2a | Do Dorado's newer (v2) modification models remove those echoes? | ⚠️ done: only slightly smaller, still there ([result](#test-c2a-result)) |
+| C2b | Can public human rRNA data, where real modifications sit side by side, test an echo flagger against the simple rule? | ⏳ feasibility check first ([FEASIBILITY_C2b.md](FEASIBILITY_C2b.md)); free Colab GPU: [notebook](notebooks/killtest_c2b_feasibility_colab.ipynb) · [open in Colab](https://colab.research.google.com/github/omicsedgebio/nanopore-killtests/blob/main/notebooks/killtest_c2b_feasibility_colab.ipynb) |
 
 ---
 
@@ -279,5 +280,7 @@ pytest -q
 - Lexogen SIRV Set 4 sequences (spike-in reference)
 - GENCODE release 49 gene annotation
 - Oxford Nanopore Technologies open data, `s3://ont-open-data/rna-mod-validation-all5mer-2026.07/` (synthetic all-5-mer RNAs, Dorado 2.0.0, v6 SUP with modification models; raw signal re-basecalled with Dorado 2.2.0 for test C2a)
+- Human rRNA direct RNA data, ENA `PRJEB108556` (Seguineau de Préval et al., *iScience* 2026), and the rRNA modification map of Taoka et al. 2018 (*Nucleic Acids Research*), for test C2b
+- NCBI RefSeq rRNA sequences NR_003286.4, NR_003285.3, NR_003287.1
 
 Part of [OmicsEdge](https://www.omicsedge.bio). MIT licence.
