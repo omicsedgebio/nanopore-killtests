@@ -6,6 +6,7 @@
   <img alt="Test A: no batch effect" src="https://img.shields.io/badge/test%20A-no%20batch%20effect-1a7f37">
   <img alt="Test B: fail" src="https://img.shields.io/badge/test%20B-fail-56607a">
   <img alt="Test C: fail" src="https://img.shields.io/badge/test%20C-fail-56607a">
+  <img alt="Test C2a: echoes persist" src="https://img.shields.io/badge/test%20C2a-echoes%20persist-b0501c">
   <img alt="Public data only" src="https://img.shields.io/badge/data-public%20only-0a6b67">
   <a href="LICENSE"><img alt="MIT licence" src="https://img.shields.io/badge/licence-MIT-56607a"></a>
 </p>
@@ -18,14 +19,14 @@
 
 - **The idea.** It is easy to build a tool that solves a problem nobody has, or one that an existing tool already solves. A *kill test* checks that first.
 - **The rule.** We write down the pass mark **before** looking at any data. Then we run the test. If the idea misses the mark, we stop and publish the negative result.
-- **The setup.** Only public data, analysed on GitHub Actions. Nothing is re-sequenced or re-basecalled.
+- **The setup.** Only public data, analysed on GitHub Actions or a free Google Colab GPU. Nothing is re-sequenced.
 
 | Test | Question in plain words | Status |
 |---|---|---|
 | **A** | When the *same* RNA is sequenced, do barcodes or run conditions change the measurements? | ✅ done: no barcode or run effect ([result](#result)) |
 | B | How much RNA modification is missed when the base itself is misread? | ❌ done: too little to matter ([result](#test-b-result)) |
 | C | Are some modification calls just "echoes" of a real one next door? | ❌ done: echoes are real, but no better flagger ([result](#test-c-result)) |
-| C2a | Do Dorado's newer (v2) modification models remove those echoes? | ⏳ protocol locked ([PROTOCOL_C2a.md](PROTOCOL_C2a.md)); runs on a free Colab GPU: [notebook](notebooks/killtest_c2a_colab.ipynb) · [open in Colab](https://colab.research.google.com/github/omicsedgebio/nanopore-killtests/blob/main/notebooks/killtest_c2a_colab.ipynb) |
+| C2a | Do Dorado's newer (v2) modification models remove those echoes? | ⚠️ done: only slightly smaller, still there ([result](#test-c2a-result)) |
 
 ---
 
@@ -180,6 +181,47 @@ Two more observations, outside the test's rules:
 
 ---
 
+## Test C2a: do Dorado's newer models remove the echoes?
+
+### Why ask?
+
+Test C used Dorado's first (v1) RNA modification models. In November 2026, Dorado 2.2.0 released v2 models for m6A, inosine, m5C and pseudouridine, with fewer false calls in some contexts. If v2 had already removed the echoes, there would be nothing left for a tool to do.
+
+### The design
+
+From each of the seven test C samples we took the same 50,000 reads (chosen by a fixed hash, not by their results). We compared ONT's released v1 calls with fresh v2 calls on the same raw signal, made with Dorado 2.2.0 on a free Google Colab GPU (Tesla T4, about 20 minutes per sample). The 2′-O-methyl-G model has no v2 yet, so it is left out of the score.
+
+Locked before analysis: **[PROTOCOL_C2a.md](PROTOCOL_C2a.md)** ([d585e1d](https://github.com/omicsedgebio/nanopore-killtests/commit/d585e1d)). The idea would be **stopped** if, with v2, the echo rate one or two bases from every one of the four modifications fell below 2 percentage points.
+
+### Test C2a result
+
+<p align="center">
+  <img src="docs/img/test-c2a-result.svg" width="820" alt="Results from the real data, same reads with v1 and v2 models. Largest extra false-call rate one or two bases from a real modification, v1 then v2: m6A 18.2 and 11.0 points; inosine 11.0 and 10.5; m5C 13.9 and 13.2; pseudouridine 21.4 and 18.5. Calls at the real site itself were unchanged: about 84 to 91 points with both.">
+</p>
+
+**The echoes survive the newer models.** With v2, the echo rate one base from a real modification is still 10.5 to 18.5 percentage points, far above the 2-point mark that would have stopped this idea. The biggest drop is next to m6A (18.2 to 11.0 points, from fewer m5C calls on the neighbouring base). For the other three it fell by 0.5 to 2.9 points.
+
+**Real sites are found just as well.** The call rate at the modified base itself moved by less than half a point for all four.
+
+One thing to know when reading these numbers: with v2, 55–82% of the 50,000 reads per sample were kept after alignment (single best match, forward strand, on a test RNA), against all 50,000 with v1. Each echo rate compares modified with unmodified RNA *within* the same model version, so this does not create or remove echoes, but the v1 and v2 numbers are not from exactly the same reads.
+
+**Decision: the echo problem is still open, but this still does not justify building a tool.** What would justify it is evidence that a flagger beats the simple ±2 rule where it is known to fail: RNA with real modifications close together. That needs a different public dataset and its own locked test.
+
+| | Data |
+|---|---|
+| Code | notebook [notebooks/killtest_c2a_colab.ipynb](notebooks/killtest_c2a_colab.ipynb) at [bea4289](https://github.com/omicsedgebio/nanopore-killtests/commit/bea4289); run on 23 Dec 2026 |
+| Basecaller | Dorado 2.2.0, `rna004_sup@v6.0.0` with the `inosine_m6A_2OmeA@v2`, `m5C_2OmeC@v2`, `pseU_2OmeU@v2` and `2OmeG@v1` models |
+| Full numbers | [results/c2a/](results/c2a/): `results_C2a.json`, the per-position counts (`counts.tar.gz`), and file checksums |
+
+To re-score from the saved counts:
+
+```
+tar -xzf results/c2a/counts.tar.gz -C /tmp
+python -m killtest_c2a.analyze /tmp/counts /tmp/c2a_out
+```
+
+---
+
 ## Words used here
 
 | Word | Meaning |
@@ -214,9 +256,15 @@ GitHub Actions, test B
 GitHub Actions, test C
   extract  count calls up to 4 bases around every known site        × 8 files
   analyze  measure echoes, compare three filters, write the verdict
+
+Google Colab (free T4 GPU), test C2a
+  select   take the same 50,000 reads from each sample
+  call     basecall them again with Dorado 2.2.0's v2 models         × 7 samples
+  extract  count calls around every known site, v1 and v2
+  analyze  compare echo rates, write the verdict
 ```
 
-No large files are stored. Only small per-read tables are kept as run artifacts.
+No large files are stored. Only small per-read tables are kept, as run artifacts or in [results/](results/).
 
 To run the tests on your own computer (unit tests only, no big downloads):
 
@@ -230,6 +278,6 @@ pytest -q
 - Oxford Nanopore Technologies open data, `s3://ont-open-data/UHRR_HG002_2026.06/` (Dorado 2.0.0, `rna004_sup@v6.0.0`)
 - Lexogen SIRV Set 4 sequences (spike-in reference)
 - GENCODE release 49 gene annotation
-- Oxford Nanopore Technologies open data, `s3://ont-open-data/rna-mod-validation-all5mer-2026.07/` (synthetic all-5-mer RNAs, Dorado 2.0.0, v6 SUP with modification models)
+- Oxford Nanopore Technologies open data, `s3://ont-open-data/rna-mod-validation-all5mer-2026.07/` (synthetic all-5-mer RNAs, Dorado 2.0.0, v6 SUP with modification models; raw signal re-basecalled with Dorado 2.2.0 for test C2a)
 
 Part of [OmicsEdge](https://www.omicsedge.bio). MIT licence.

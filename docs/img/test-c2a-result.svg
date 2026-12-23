@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 400" width="880" height="400" role="img" aria-labelledby="t d">
+<title id="t">Kill test C2a result, from the real data</title>
+<desc id="d">Same 50,000 reads per sample, basecalled with Dorado's older v1 modification models and the newer v2 models. Left: the largest extra false-call rate one or two bases from a real modification, compared with unmodified RNA, in percentage points. Next to m6A: v1 18.2, v2 11.0. Next to inosine: v1 11.0, v2 10.5. Next to m5C: v1 13.9, v2 13.2. Next to pseudouridine: v1 21.4, v2 18.5. The test would have stopped the idea if v2 fell below 2 points for all four. Right: calls at the real site itself were unchanged: m6A 86.4 and 86.8, inosine 91.1 and 91.2, m5C 84.3 and 83.9, pseudouridine 87.4 and 87.8.</desc>
+<style>
+  :root{--bg:#ffffff;--ink:#1f2328;--muted:#59636e;--line:#d1d9e0;--blue:#33568f;--orange:#b0501c;--grey:#8c959f;--green:#1a7f37}
+  @media (prefers-color-scheme:dark){:root{--bg:#0d1117;--ink:#e6edf3;--muted:#9198a1;--line:#3d444d;--blue:#6f9ad6;--orange:#e0824f;--grey:#6e7681;--green:#3fb950}}
+  text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;fill:var(--ink)}
+  .card{fill:var(--bg);stroke:var(--line)}
+  .h{font-size:15px;font-weight:700}
+  .m{font-size:12.5px;fill:var(--muted)}
+  .s{font-size:12.5px}
+  .tag{font-size:11px;font-weight:700;fill:var(--green);letter-spacing:.05em}
+  .v1{fill:var(--grey)} .v2{fill:var(--orange)} .site{fill:var(--blue)}
+  .goal{stroke:var(--ink);stroke-width:2;stroke-dasharray:4 3}
+  .bar{transform-box:fill-box;transform-origin:left center;transform:scaleX(0);animation:grow 1s ease-out forwards}
+  @keyframes grow{to{transform:scaleX(1)}}
+  @media (prefers-reduced-motion:reduce){.bar{animation:none;transform:none}}
+</style>
+<rect width="880" height="400" rx="12" class="card"/>
+<text x="30" y="36" class="h" style="font-size:17px">Result: the newer models shrink the echoes only a little. They are still there.</text>
+<text x="850" y="62" text-anchor="end" class="tag">REAL DATA · SAME READS, TWO MODEL VERSIONS</text>
+
+<!-- left: echo excess, 13 px per point, bars from x=110 -->
+<g transform="translate(30 80)">
+  <text x="0" y="14" class="h">① Echo calls next to a real modification</text>
+  <text x="0" y="32" class="m">Largest extra false-call rate 1–2 bases away (points)</text>
+  <rect x="0" y="42" width="10" height="10" class="v1"/><text x="14" y="51" class="m">v1 models (older)</text>
+  <rect x="130" y="42" width="10" height="10" class="v2"/><text x="144" y="51" class="m">v2 models (Dorado 2.2.0)</text>
+  <line x1="136" y1="62" x2="136" y2="244" class="goal"/><text x="140" y="258" class="m">"fixed" would mean below 2</text>
+
+  <g transform="translate(0 70)">
+    <text x="0" y="18" class="s">next to m6A</text>
+    <rect x="110" y="0" width="237" height="12" class="bar v1" style="animation-delay:.2s"/><text x="353" y="11" class="m">18.2</text>
+    <rect x="110" y="14" width="143" height="12" class="bar v2" style="animation-delay:.3s"/><text x="259" y="25" class="s">11.0</text>
+  </g>
+  <g transform="translate(0 112)">
+    <text x="0" y="18" class="s">next to inosine</text>
+    <rect x="110" y="0" width="143" height="12" class="bar v1" style="animation-delay:.4s"/><text x="259" y="11" class="m">11.0</text>
+    <rect x="110" y="14" width="137" height="12" class="bar v2" style="animation-delay:.5s"/><text x="253" y="25" class="s">10.5</text>
+  </g>
+  <g transform="translate(0 154)">
+    <text x="0" y="18" class="s">next to m5C</text>
+    <rect x="110" y="0" width="181" height="12" class="bar v1" style="animation-delay:.6s"/><text x="297" y="11" class="m">13.9</text>
+    <rect x="110" y="14" width="172" height="12" class="bar v2" style="animation-delay:.7s"/><text x="288" y="25" class="s">13.2</text>
+  </g>
+  <g transform="translate(0 196)">
+    <text x="0" y="18" class="s">next to pseU</text>
+    <rect x="110" y="0" width="278" height="12" class="bar v1" style="animation-delay:.8s"/><text x="394" y="11" class="m">21.4</text>
+    <rect x="110" y="14" width="241" height="12" class="bar v2" style="animation-delay:.9s"/><text x="357" y="25" class="s">18.5</text>
+  </g>
+</g>
+
+<!-- right: true-site calls, 3 px per point, bars from x=80 -->
+<g transform="translate(480 80)">
+  <text x="0" y="14" class="h">② Calls at the real site itself</text>
+  <text x="0" y="32" class="m">Extra call rate at the modified base (points)</text>
+  <g transform="translate(0 70)">
+    <text x="0" y="18" class="s">m6A</text>
+    <rect x="80" y="0" width="259" height="12" class="bar v1" style="animation-delay:1.1s"/><text x="345" y="11" class="m">86.4</text>
+    <rect x="80" y="14" width="260" height="12" class="bar site" style="animation-delay:1.2s"/><text x="346" y="25" class="s">86.8</text>
+  </g>
+  <g transform="translate(0 112)">
+    <text x="0" y="18" class="s">inosine</text>
+    <rect x="80" y="0" width="273" height="12" class="bar v1" style="animation-delay:1.3s"/><text x="359" y="11" class="m">91.1</text>
+    <rect x="80" y="14" width="274" height="12" class="bar site" style="animation-delay:1.4s"/><text x="360" y="25" class="s">91.2</text>
+  </g>
+  <g transform="translate(0 154)">
+    <text x="0" y="18" class="s">m5C</text>
+    <rect x="80" y="0" width="253" height="12" class="bar v1" style="animation-delay:1.5s"/><text x="339" y="11" class="m">84.3</text>
+    <rect x="80" y="14" width="252" height="12" class="bar site" style="animation-delay:1.6s"/><text x="338" y="25" class="s">83.9</text>
+  </g>
+  <g transform="translate(0 196)">
+    <text x="0" y="18" class="s">pseU</text>
+    <rect x="80" y="0" width="262" height="12" class="bar v1" style="animation-delay:1.7s"/><text x="348" y="11" class="m">87.4</text>
+    <rect x="80" y="14" width="263" height="12" class="bar site" style="animation-delay:1.8s"/><text x="349" y="25" class="s">87.8</text>
+  </g>
+  <text x="0" y="258" class="m">grey = v1, blue = v2: unchanged</text>
+</g>
+
+<line x1="30" y1="350" x2="850" y2="350" stroke="var(--line)"/>
+<text x="30" y="376" class="m">50,000 reads per sample, 7 samples, basecalled again on a free Google Colab GPU (Tesla T4). Echoes are measured within each model version.</text>
+</svg>

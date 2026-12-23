@@ -1,0 +1,5 @@
+## m6A: E v1 18.2 pp (m@d1)  ->  v2 11.0 pp (m@d1); true-site excess v1 86.4 v2 86.8
+## Inosine: E v1 11.0 pp (17596@d1)  ->  v2 10.5 pp (17596@d1); true-site excess v1 91.1 v2 91.2
+## m5C: E v1 13.9 pp (17802@d1)  ->  v2 13.2 pp (m@d1); true-site excess v1 84.3 v2 83.9
+## pseU: E v1 21.4 pp (19228@d1)  ->  v2 18.5 pp (19228@d1); true-site excess v1 87.4 v2 87.8
+VERDICT SURVIVES (echoes persist in v2)
