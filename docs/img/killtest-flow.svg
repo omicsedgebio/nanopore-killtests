@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 300" width="880" height="300" role="img" aria-labelledby="t d">
 <title id="t">How a kill test works</title>
-<desc id="d">Four steps appear one after another: an idea; the pass mark is locked before any data are seen; the test runs on public data on free GitHub Actions; a gate decides. If the idea passes, the tool is built. If it fails, it is stopped and the negative result is published.</desc>
+<desc id="d">Four steps appear one after another: an idea; the pass mark is locked before any data are seen; the test runs on public data on GitHub Actions; a gate decides. If the idea passes, the tool is built. If it fails, it is stopped and the negative result is published.</desc>
 <style>
   :root{--bg:#ffffff;--ink:#1f2328;--muted:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--blue:#33568f;--orange:#b0501c;--green:#1a7f37}
   @media (prefers-color-scheme:dark){:root{--bg:#0d1117;--ink:#e6edf3;--muted:#9198a1;--line:#3d444d;--soft:#151b23;--blue:#6f9ad6;--orange:#e0824f;--green:#3fb950}}
@@ -55,7 +55,7 @@
   <rect x="450" y="78" width="180" height="120" rx="10" class="box"/>
   <g class="spin"><circle cx="540" cy="118" r="13" class="ic"/><path d="M540 101 v6 M540 129 v6 M523 118 h6 M551 118 h6 M528 106 l4 4 M548 126 l4 4 M552 106 l-4 4 M532 126 l-4 4" class="ic"/></g>
   <text x="540" y="168" text-anchor="middle" class="h">3. Run the test</text>
-  <text x="540" y="186" text-anchor="middle" class="m">public data, free GitHub Actions</text>
+  <text x="540" y="186" text-anchor="middle" class="m">public data, GitHub Actions</text>
 </g>
 <path d="M634 138 h22 m-7 -6 l7 6 l-7 6" class="arr"/>
 <!-- step 4: gate -->

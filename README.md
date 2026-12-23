@@ -5,7 +5,6 @@
 <p align="center">
   <img alt="Test A: running" src="https://img.shields.io/badge/test%20A-running-b0501c">
   <img alt="Public data only" src="https://img.shields.io/badge/data-public%20only-0a6b67">
-  <img alt="Cost: $0" src="https://img.shields.io/badge/cost-%240%20(GitHub%20Actions)-33568f">
   <a href="LICENSE"><img alt="MIT licence" src="https://img.shields.io/badge/licence-MIT-56607a"></a>
 </p>
 
@@ -17,7 +16,7 @@
 
 - **The idea.** It is easy to build a tool that solves a problem nobody has, or one that an existing tool already solves. A *kill test* checks that first.
 - **The rule.** We write down the pass mark **before** looking at any data. Then we run the test. If the idea misses the mark, we stop and publish the negative result.
-- **The setup.** Only public data. Everything runs on free GitHub Actions. Nothing is re-sequenced or re-basecalled.
+- **The setup.** Only public data, analysed on GitHub Actions. Nothing is re-sequenced or re-basecalled.
 
 | Test | Question in plain words | Status |
 |---|---|---|
@@ -99,7 +98,7 @@ Our previous nanopore idea, [StableCall](https://github.com/omicsedgebio/stablec
 ## How it runs
 
 ```
-GitHub Actions (free)
+GitHub Actions
   prep     pick ~300 genes, fetch the spike-in reference
   sites    stream ONT's m6A tables, keep sites in those genes      × 10 files
   sample   stream read slices from ONT's BAM files over HTTPS      × 10 files
