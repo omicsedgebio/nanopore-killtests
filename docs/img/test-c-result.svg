@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 430" width="880" height="430" role="img" aria-labelledby="t d">
+<title id="t">Kill test C result, from the real data</title>
+<desc id="d">Results from run 51239913412. Left: the largest extra false-call rate one base away from a real modification, compared with unmodified RNA: 19.5 points next to m6A, 11.4 next to inosine, 24.8 next to m5C, 22.2 next to pseudouridine; the pass mark for "problem present" was 2. Right: F1 score for finding the real sites with no filter, the simple plus-or-minus-2 rule, and the learned profile. m6A 0.49, 0.78, 0.61; inosine 0.57, 0.73, 0.60; m5C 0.53, 0.85, 0.69; pseudouridine 0.48, 0.74, 0.60. The learned profile needed to beat the simple rule by 0.10 and was worse in every case.</desc>
+<style>
+  :root{--bg:#ffffff;--ink:#1f2328;--muted:#59636e;--line:#d1d9e0;--blue:#33568f;--orange:#b0501c;--grey:#8c959f;--green:#1a7f37}
+  @media (prefers-color-scheme:dark){:root{--bg:#0d1117;--ink:#e6edf3;--muted:#9198a1;--line:#3d444d;--blue:#6f9ad6;--orange:#e0824f;--grey:#6e7681;--green:#3fb950}}
+  text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;fill:var(--ink)}
+  .card{fill:var(--bg);stroke:var(--line)}
+  .h{font-size:15px;font-weight:700}
+  .m{font-size:12.5px;fill:var(--muted)}
+  .s{font-size:12.5px}
+  .tag{font-size:11px;font-weight:700;fill:var(--green);letter-spacing:.05em}
+  .echo{fill:var(--orange)} .none{fill:var(--grey)} .rule{fill:var(--blue)} .learn{fill:var(--orange)}
+  .goal{stroke:var(--ink);stroke-width:2;stroke-dasharray:4 3}
+  .bar{transform-box:fill-box;transform-origin:left center;transform:scaleX(0);animation:grow 1s ease-out forwards}
+  @keyframes grow{to{transform:scaleX(1)}}
+  @media (prefers-reduced-motion:reduce){.bar{animation:none;transform:none}}
+</style>
+<rect width="880" height="430" rx="12" class="card"/>
+<text x="30" y="36" class="h" style="font-size:17px">Result: echoes are common, but the learned flagger lost to the simple rule. FAIL.</text>
+<text x="850" y="62" text-anchor="end" class="tag">REAL DATA · RUN 51239913412</text>
+
+<!-- left: excess, 8 px per point, bars from x=120 -->
+<g transform="translate(30 80)">
+  <text x="0" y="14" class="h">① Are there echo calls?</text>
+  <text x="0" y="32" class="m">Largest extra false-call rate 1 base away (points)</text>
+  <line x1="136" y1="42" x2="136" y2="176" class="goal"/><text x="140" y="190" class="m">pass mark: 2</text>
+  <text x="0" y="65" class="s">next to m6A</text><rect x="120" y="52" width="156" height="18" rx="3" class="bar echo" style="animation-delay:.2s"/><text x="284" y="65" class="s">19.5</text>
+  <text x="0" y="95" class="s">next to inosine</text><rect x="120" y="82" width="91" height="18" rx="3" class="bar echo" style="animation-delay:.3s"/><text x="219" y="95" class="s">11.4</text>
+  <text x="0" y="125" class="s">next to m5C</text><rect x="120" y="112" width="198" height="18" rx="3" class="bar echo" style="animation-delay:.4s"/><text x="326" y="125" class="s">24.8</text>
+  <text x="0" y="155" class="s">next to pseU</text><rect x="120" y="142" width="178" height="18" rx="3" class="bar echo" style="animation-delay:.5s"/><text x="306" y="155" class="s">22.2</text>
+  <text x="0" y="220" class="s" style="font-weight:700">Yes: clearly present.</text>
+</g>
+
+<!-- right: F1, 300 px per 1.0, bars from x=500 -->
+<g transform="translate(420 80)">
+  <text x="0" y="14" class="h">② Does a learned flagger beat the ±2 nt rule?</text>
+  <text x="0" y="32" class="m">F1 for finding the real sites (higher is better)</text>
+  <rect x="0" y="40" width="10" height="10" class="none"/><text x="14" y="49" class="m">no filter</text>
+  <rect x="80" y="40" width="10" height="10" class="rule"/><text x="94" y="49" class="m">simple ±2 rule</text>
+  <rect x="200" y="40" width="10" height="10" class="learn"/><text x="214" y="49" class="m">learned profile</text>
+
+  <g transform="translate(0 64)">
+    <text x="0" y="22" class="s">m6A</text>
+    <rect x="80" y="0" width="147" height="9" class="bar none" style="animation-delay:.9s"/>
+    <rect x="80" y="11" width="233" height="9" class="bar rule" style="animation-delay:1.0s"/><text x="318" y="20" class="m">0.78</text>
+    <rect x="80" y="22" width="184" height="9" class="bar learn" style="animation-delay:1.1s"/><text x="269" y="31" class="m">0.61</text>
+  </g>
+  <g transform="translate(0 106)">
+    <text x="0" y="22" class="s">inosine</text>
+    <rect x="80" y="0" width="170" height="9" class="bar none" style="animation-delay:1.2s"/>
+    <rect x="80" y="11" width="218" height="9" class="bar rule" style="animation-delay:1.3s"/><text x="303" y="20" class="m">0.73</text>
+    <rect x="80" y="22" width="181" height="9" class="bar learn" style="animation-delay:1.4s"/><text x="266" y="31" class="m">0.60</text>
+  </g>
+  <g transform="translate(0 148)">
+    <text x="0" y="22" class="s">m5C</text>
+    <rect x="80" y="0" width="159" height="9" class="bar none" style="animation-delay:1.5s"/>
+    <rect x="80" y="11" width="256" height="9" class="bar rule" style="animation-delay:1.6s"/><text x="341" y="20" class="m">0.85</text>
+    <rect x="80" y="22" width="206" height="9" class="bar learn" style="animation-delay:1.7s"/><text x="291" y="31" class="m">0.69</text>
+  </g>
+  <g transform="translate(0 190)">
+    <text x="0" y="22" class="s">pseU</text>
+    <rect x="80" y="0" width="143" height="9" class="bar none" style="animation-delay:1.8s"/>
+    <rect x="80" y="11" width="221" height="9" class="bar rule" style="animation-delay:1.9s"/><text x="306" y="20" class="m">0.74</text>
+    <rect x="80" y="22" width="181" height="9" class="bar learn" style="animation-delay:2.0s"/><text x="266" y="31" class="m">0.60</text>
+  </g>
+  <text x="0" y="250" class="s" style="font-weight:700">No: the learned profile was worse every time.</text>
+</g>
+
+<line x1="30" y1="350" x2="850" y2="350" stroke="var(--line)"/>
+<text x="30" y="376" class="m">Even after the simple rule, 24–43% of remaining calls were false: many echoes sit 3–4 bases away, outside its window.</text>
+<text x="30" y="396" class="m">Real sites in this data are never within 2 bases of each other, so it cannot show where the simple rule fails on real RNA.</text>
+</svg>

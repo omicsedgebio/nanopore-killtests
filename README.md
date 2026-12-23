@@ -5,6 +5,7 @@
 <p align="center">
   <img alt="Test A: no batch effect" src="https://img.shields.io/badge/test%20A-no%20batch%20effect-1a7f37">
   <img alt="Test B: fail" src="https://img.shields.io/badge/test%20B-fail-56607a">
+  <img alt="Test C: fail" src="https://img.shields.io/badge/test%20C-fail-56607a">
   <img alt="Public data only" src="https://img.shields.io/badge/data-public%20only-0a6b67">
   <a href="LICENSE"><img alt="MIT licence" src="https://img.shields.io/badge/licence-MIT-56607a"></a>
 </p>
@@ -23,7 +24,7 @@
 |---|---|---|
 | **A** | When the *same* RNA is sequenced, do barcodes or run conditions change the measurements? | ✅ done: no barcode or run effect ([result](#result)) |
 | B | How much RNA modification is missed when the base itself is misread? | ❌ done: too little to matter ([result](#test-b-result)) |
-| C | Are some modification calls just "echoes" of a real one next door? | planned |
+| C | Are some modification calls just "echoes" of a real one next door? | ❌ done: echoes are real, but no better flagger ([result](#test-c-result)) |
 
 ---
 
@@ -137,6 +138,47 @@ One thing worth knowing (seen after the test, not part of its rules): the misrea
 
 ---
 
+## Test C: are some modification calls "echoes" of a real one next door?
+
+### Why ask?
+
+A modified base changes the nanopore signal for a few bases around it. So a model can call a modification at a position *next to* a real one, even though that position is unmodified. ONT has described this ([dorado#1376](https://github.com/nanoporetech/dorado/issues/1376)), and a 2026 benchmark in *Nucleic Acids Research* names it as one of two main sources of false calls. Comparing against unmodified RNA cannot remove these echoes, because the unmodified RNA lacks the real modification that causes them.
+
+### The design
+
+Same synthetic RNAs as test B, now for four modifications (m6A, inosine, m5C, pseudouridine). We count how often *any* modification is called up to 4 bases away from a real one, compared with unmodified RNA. Then we compare three ways of cleaning up a list of called sites:
+
+- **no filter**,
+- the **simple rule**: drop a call if a stronger call sits within 2 bases,
+- a **learned profile** of how strong echoes usually are at each distance, learned on separate training RNAs.
+
+Locked before analysis: **[PROTOCOL_C.md](PROTOCOL_C.md)** ([983ae08](https://github.com/omicsedgebio/nanopore-killtests/commit/983ae08)). To pass, echoes must add at least 2 percentage points of false calls next to a real site, **and** the learned profile must beat the simple rule by at least 0.10 F1. The protocol also says, in advance, that this data makes the second part hard to pass: real sites here are about 9 bases apart, so the simple rule almost never throws away a real site.
+
+### Test C result
+
+<p align="center">
+  <img src="docs/img/test-c-result.svg" width="820" alt="Results from the real data. Left: extra false-call rate one base from a real modification, compared with unmodified RNA: 19.5 points next to m6A, 11.4 next to inosine, 24.8 next to m5C, 22.2 next to pseudouridine, against a pass mark of 2. Right: F1 with no filter, the simple rule and the learned profile: m6A 0.49, 0.78, 0.61; inosine 0.57, 0.73, 0.60; m5C 0.53, 0.85, 0.69; pseudouridine 0.48, 0.74, 0.60.">
+</p>
+
+**FAIL, but the problem is real and large.** One base away from a real modification, the false-call rate rises by 11 to 25 percentage points over unmodified RNA, far above the 2-point pass mark. The biggest single case: next to m5C, the base before it is called 2′-O-methyl-G 44 percentage points more often than in unmodified RNA.
+
+**Our learned profile did not help.** The simple ±2 rule did better for all four modifications (F1 0.73–0.85 against 0.60–0.69). Looking at why, after the test: the profile was learned on fully modified RNA, and when only part of the RNA is modified, the background from unmodified copies makes echoes look relatively stronger than the profile expects. We record that as a design flaw of this test, not something to fix after seeing the answer.
+
+Two more observations, outside the test's rules:
+
+- Even after the simple rule, 24–43% of the remaining calls were false. Many echoes sit 3–4 bases away, outside its window.
+- The simple rule threw away 1–5% of real sites, because an echo was stronger than the real call.
+
+**Decision: no tool from this test.** The echo problem is clearly worth solving, but showing that a flagger beats the simple rule needs RNA with real modifications close together, and ideally Dorado's newer (v2) modification models, which ONT says reduce false calls in some contexts. That would be a new test with its own protocol.
+
+| | Data |
+|---|---|
+| Run | [51239913412](https://github.com/omicsedgebio/nanopore-killtests/actions/runs/51239913412) (code [f3c6fc4](https://github.com/omicsedgebio/nanopore-killtests/commit/f3c6fc4)) |
+| Reads | about 300,000 reads per file; about 8,000 reads per site; 128 test sites per modification |
+| Full numbers | `results_C.json` (rates by modification type and distance) and per-position counts in the run's `results-c` artifact |
+
+---
+
 ## Words used here
 
 | Word | Meaning |
@@ -148,6 +190,7 @@ One thing worth knowing (seen after the test, not part of its rules): the misrea
 | Median | The middle value: half the reads are above it, half below |
 | Spike-in | A known, man-made RNA added to a sample as a control |
 | Modification level | The share of copies of an RNA that carry a chemical modification at one position (also called stoichiometry) |
+| F1 | One score for a list of calls that balances missing real sites against including false ones (1 is perfect) |
 | Inosine, pseudouridine | Two common RNA modifications; inosine is read like G, pseudouridine looks a lot like U |
 
 ## Why kill tests?
@@ -166,6 +209,10 @@ GitHub Actions, test A
 GitHub Actions, test B
   extract  count what each read shows at every known site          × 4 files
   analyze  mix reads, score five methods, write the verdict
+
+GitHub Actions, test C
+  extract  count calls up to 4 bases around every known site        × 8 files
+  analyze  measure echoes, compare three filters, write the verdict
 ```
 
 No large files are stored. Only small per-read tables are kept as run artifacts.
