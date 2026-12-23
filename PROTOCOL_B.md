@@ -10,7 +10,7 @@ Test B asks whether a simple miscall-aware estimator measures the modified fract
 
 ## Data
 
-ONT open data `s3://ont-open-data/rna-mod-validation-all5mer-2026.07/` (v6 SUP, all mod models, `--modified-bases-threshold 0`, aligned with `-x sr`):
+ONT open data `s3://ont-open-data/rna-mod-validation-all5mer-2026.07/` (v6 SUP, all mod models, `--modified-bases-threshold 0`):
 
 | Target | Positive BAM | Control BAM | Reference | Truth sites |
 |---|---|---|---|---|
@@ -64,3 +64,7 @@ For each site with ≥ 200 reads in both the positive and the control sample, an
 ## Reported regardless of verdict
 
 Per-target MAE for every estimator, the error by true fraction f, the miscall fraction distribution, and the f = 0 false signal.
+
+## Clarifications before analysis
+
+1. (2026-12-23, after reading 3 reads per BAM for tag format only.) The BAM headers show alignment with `-x map-ont`, not `-x sr` as ONT's `commands.sh` states. We use the BAMs as released. They are unsorted, so each file is streamed in full. Unmapped, secondary and supplementary records are skipped.
