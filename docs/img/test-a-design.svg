@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 380" width="880" height="380" role="img" aria-labelledby="t d">
+<title id="t">Kill test A design: the same RNA, split four ways and run for about 70 hours</title>
+<desc id="d">One tube of RNA (a human reference RNA with SIRV spike-in controls) is split into four barcodes that share one flow cell, and is also run without barcodes on the standard kit. RNA molecules move into the pores over a run of about 70 hours. Because the RNA is identical everywhere, any difference between barcodes, pores, run hours or kits must be technical. Each design is repeated on a second flow cell. Diagram, not data.</desc>
+<style>
+  :root{--bg:#ffffff;--ink:#1f2328;--muted:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--blue:#33568f;--orange:#b0501c;--green:#1a7f37;--purple:#7d4fb0;--teal:#0a6b67}
+  @media (prefers-color-scheme:dark){:root{--bg:#0d1117;--ink:#e6edf3;--muted:#9198a1;--line:#3d444d;--soft:#151b23;--blue:#6f9ad6;--orange:#e0824f;--green:#3fb950;--purple:#b48ae6;--teal:#3fb6ae}}
+  text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;fill:var(--ink)}
+  .card{fill:var(--bg);stroke:var(--line)}
+  .box{fill:var(--soft);stroke:var(--line);stroke-width:1.5}
+  .h{font-size:15px;font-weight:700}
+  .m{font-size:12.5px;fill:var(--muted)}
+  .lbl{font-size:12px;font-weight:600}
+  .tube{fill:none;stroke:var(--ink);stroke-width:2.2}
+  .liquid{fill:var(--teal);opacity:.55}
+  .path{fill:none;stroke:var(--line);stroke-width:2;stroke-dasharray:4 5}
+  .pore{fill:var(--bg);stroke:var(--muted);stroke-width:1.4}
+  .b1{fill:var(--blue)} .b2{fill:var(--orange)} .b3{fill:var(--green)} .b4{fill:var(--purple)} .b0{fill:var(--teal)}
+  .mv1{animation:mv1 6s ease-in-out infinite} .mv2{animation:mv2 6s ease-in-out infinite .6s}
+  .mv3{animation:mv3 6s ease-in-out infinite 1.2s} .mv4{animation:mv4 6s ease-in-out infinite 1.8s}
+  .mv0{animation:mv0 6s ease-in-out infinite .9s}
+  .blink{animation:blink 1.5s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+  .clock{animation:clock 6s linear infinite}
+  @keyframes mv1{0%{transform:translate(0,0);opacity:0}8%{opacity:1}60%{transform:translate(352px,-54px);opacity:1}72%,100%{transform:translate(352px,-54px);opacity:0}}
+  @keyframes mv2{0%{transform:translate(0,0);opacity:0}8%{opacity:1}60%{transform:translate(372px,-22px);opacity:1}72%,100%{transform:translate(372px,-22px);opacity:0}}
+  @keyframes mv3{0%{transform:translate(0,0);opacity:0}8%{opacity:1}60%{transform:translate(392px,10px);opacity:1}72%,100%{transform:translate(392px,10px);opacity:0}}
+  @keyframes mv4{0%{transform:translate(0,0);opacity:0}8%{opacity:1}60%{transform:translate(412px,42px);opacity:1}72%,100%{transform:translate(412px,42px);opacity:0}}
+  @keyframes mv0{0%{transform:translate(0,0);opacity:0}8%{opacity:1}60%{transform:translate(372px,128px);opacity:1}72%,100%{transform:translate(372px,128px);opacity:0}}
+  @keyframes blink{0%,100%{opacity:.25}50%{opacity:1}}
+  @keyframes clock{from{transform:translateX(0)}to{transform:translateX(220px)}}
+  @media (prefers-reduced-motion:reduce){.mv1,.mv2,.mv3,.mv4,.mv0,.blink,.clock{animation:none}}
+</style>
+<rect width="880" height="380" rx="12" class="card"/>
+<text x="30" y="36" class="h" style="font-size:17px">Kill test A: one RNA, split four ways, run for about 70 hours</text>
+<text x="30" y="56" class="m">Diagram of the public ONT design we re-analyse (no new sequencing).</text>
+
+<!-- tube -->
+<path d="M62 92 h36 v120 a18 18 0 0 1 -36 0 z" class="tube"/>
+<path d="M64 140 h32 v72 a16 16 0 0 1 -32 0 z" class="liquid"/>
+<text x="80" y="256" text-anchor="middle" class="lbl">same RNA</text>
+<text x="80" y="272" text-anchor="middle" class="m">human reference RNA</text>
+<text x="80" y="287" text-anchor="middle" class="m">+ SIRV spike-ins</text>
+
+<!-- paths -->
+<path d="M110 150 C 260 150, 300 110, 450 110" class="path"/>
+<path d="M110 160 C 260 160, 300 140, 450 140" class="path"/>
+<path d="M110 170 C 260 170, 300 172, 450 172" class="path"/>
+<path d="M110 180 C 260 180, 300 204, 450 204" class="path"/>
+<path d="M110 190 C 260 210, 300 290, 450 290" class="path"/>
+
+<!-- moving barcoded molecules -->
+<g transform="translate(110 164)">
+  <rect class="b1 mv1" x="0" y="-6" width="26" height="12" rx="6"/>
+  <rect class="b2 mv2" x="0" y="-6" width="26" height="12" rx="6"/>
+  <rect class="b3 mv3" x="0" y="-6" width="26" height="12" rx="6"/>
+  <rect class="b4 mv4" x="0" y="-6" width="26" height="12" rx="6"/>
+  <rect class="b0 mv0" x="0" y="-6" width="26" height="12" rx="6"/>
+</g>
+<g class="lbl">
+  <text x="196" y="118" class="b1" style="fill:var(--blue)">barcode 01</text>
+  <text x="300" y="132" style="fill:var(--orange)">02</text>
+  <text x="300" y="166" style="fill:var(--green)">03</text>
+  <text x="300" y="200" style="fill:var(--purple)">04</text>
+  <text x="250" y="262" style="fill:var(--teal)">no barcode (standard kit)</text>
+</g>
+
+<!-- flow cell A -->
+<rect x="460" y="86" width="230" height="140" rx="10" class="box"/>
+<text x="575" y="78" text-anchor="middle" class="lbl">flow cell: barcoding kit (DRB004)</text>
+<g>
+  <circle class="pore" cx="490" cy="110" r="7"/><circle class="pore blink" cx="520" cy="110" r="7"/><circle class="pore" cx="550" cy="110" r="7"/><circle class="pore" cx="580" cy="110" r="7"/><circle class="pore blink" cx="610" cy="110" r="7" style="animation-delay:.4s"/><circle class="pore" cx="640" cy="110" r="7"/><circle class="pore" cx="670" cy="110" r="7"/>
+  <circle class="pore" cx="490" cy="140" r="7"/><circle class="pore" cx="520" cy="140" r="7"/><circle class="pore blink" cx="550" cy="140" r="7" style="animation-delay:.8s"/><circle class="pore" cx="580" cy="140" r="7"/><circle class="pore" cx="610" cy="140" r="7"/><circle class="pore blink" cx="640" cy="140" r="7" style="animation-delay:.2s"/><circle class="pore" cx="670" cy="140" r="7"/>
+  <circle class="pore blink" cx="490" cy="172" r="7" style="animation-delay:1s"/><circle class="pore" cx="520" cy="172" r="7"/><circle class="pore" cx="550" cy="172" r="7"/><circle class="pore blink" cx="580" cy="172" r="7" style="animation-delay:.6s"/><circle class="pore" cx="610" cy="172" r="7"/><circle class="pore" cx="640" cy="172" r="7"/><circle class="pore blink" cx="670" cy="172" r="7" style="animation-delay:1.2s"/>
+  <circle class="pore" cx="490" cy="204" r="7"/><circle class="pore blink" cx="520" cy="204" r="7" style="animation-delay:.3s"/><circle class="pore" cx="550" cy="204" r="7"/><circle class="pore" cx="580" cy="204" r="7"/><circle class="pore blink" cx="610" cy="204" r="7" style="animation-delay:.9s"/><circle class="pore" cx="640" cy="204" r="7"/><circle class="pore" cx="670" cy="204" r="7"/>
+</g>
+<!-- flow cell B -->
+<rect x="460" y="262" width="230" height="56" rx="10" class="box"/>
+<text x="575" y="336" text-anchor="middle" class="lbl">flow cell: standard kit (RNA004)</text>
+<g>
+  <circle class="pore" cx="490" cy="290" r="7"/><circle class="pore blink" cx="520" cy="290" r="7" style="animation-delay:.5s"/><circle class="pore" cx="550" cy="290" r="7"/><circle class="pore blink" cx="580" cy="290" r="7" style="animation-delay:1.1s"/><circle class="pore" cx="610" cy="290" r="7"/><circle class="pore blink" cx="640" cy="290" r="7" style="animation-delay:.2s"/><circle class="pore" cx="670" cy="290" r="7"/>
+</g>
+
+<!-- time bar -->
+<text x="575" y="356" text-anchor="middle" class="m">run time: hour 0 → about hour 70</text>
+<rect x="465" y="364" width="220" height="4" rx="2" style="fill:var(--line)"/>
+<circle class="clock" cx="465" cy="366" r="5" style="fill:var(--ink)"/>
+
+<!-- message -->
+<rect x="712" y="96" width="146" height="214" rx="10" class="box"/>
+<text x="785" y="124" text-anchor="middle" class="h">The logic</text>
+<text x="785" y="150" text-anchor="middle" class="m">The RNA is identical</text>
+<text x="785" y="166" text-anchor="middle" class="m">everywhere. So any</text>
+<text x="785" y="182" text-anchor="middle" class="m">difference between</text>
+<text x="785" y="198" text-anchor="middle" class="lbl">barcodes, pores,</text>
+<text x="785" y="214" text-anchor="middle" class="lbl">hours or kits</text>
+<text x="785" y="230" text-anchor="middle" class="m">is technical,</text>
+<text x="785" y="246" text-anchor="middle" class="m">not biology.</text>
+<text x="785" y="280" text-anchor="middle" class="m">Each design is run on</text>
+<text x="785" y="296" text-anchor="middle" class="lbl">2 flow cells</text>
+</svg>

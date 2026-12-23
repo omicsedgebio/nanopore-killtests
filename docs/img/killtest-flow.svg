@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 300" width="880" height="300" role="img" aria-labelledby="t d">
+<title id="t">How a kill test works</title>
+<desc id="d">Four steps appear one after another: an idea; the pass mark is locked before any data are seen; the test runs on public data on free GitHub Actions; a gate decides. If the idea passes, the tool is built. If it fails, it is stopped and the negative result is published.</desc>
+<style>
+  :root{--bg:#ffffff;--ink:#1f2328;--muted:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--blue:#33568f;--orange:#b0501c;--green:#1a7f37}
+  @media (prefers-color-scheme:dark){:root{--bg:#0d1117;--ink:#e6edf3;--muted:#9198a1;--line:#3d444d;--soft:#151b23;--blue:#6f9ad6;--orange:#e0824f;--green:#3fb950}}
+  text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;fill:var(--ink)}
+  .card{fill:var(--bg);stroke:var(--line)}
+  .box{fill:var(--soft);stroke:var(--line);stroke-width:1.5}
+  .h{font-size:15px;font-weight:700}
+  .m{font-size:12.5px;fill:var(--muted)}
+  .ic{fill:none;stroke:var(--blue);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+  .icf{fill:var(--blue)}
+  .arr{fill:none;stroke:var(--muted);stroke-width:2}
+  .pass{fill:var(--green)} .fail{fill:var(--orange)}
+  .pt{font-size:13.5px;font-weight:700;fill:#fff}
+  .s1{animation:s1 12s infinite} .s2{animation:s2 12s infinite} .s3{animation:s3 12s infinite} .s4{animation:s4 12s infinite}
+  .o1{animation:o1 12s infinite} .o2{animation:o2 12s infinite}
+  .lock{animation:lock 12s infinite;transform-box:fill-box;transform-origin:left bottom}
+  .spin{animation:spin 2.4s linear infinite;transform-box:fill-box;transform-origin:center}
+  @keyframes s1{0%{opacity:.15}6%,96%{opacity:1}100%{opacity:.15}}
+  @keyframes s2{0%,14%{opacity:.15}20%,96%{opacity:1}100%{opacity:.15}}
+  @keyframes s3{0%,28%{opacity:.15}34%,96%{opacity:1}100%{opacity:.15}}
+  @keyframes s4{0%,42%{opacity:.15}48%,96%{opacity:1}100%{opacity:.15}}
+  @keyframes o1{0%,54%{opacity:.12}58%,74%{opacity:1}78%,100%{opacity:.12}}
+  @keyframes o2{0%,76%{opacity:.12}80%,96%{opacity:1}100%{opacity:.12}}
+  @keyframes lock{0%,18%{transform:translateY(-7px)}24%,100%{transform:translateY(0)}}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){.s1,.s2,.s3,.s4,.o1,.o2,.lock,.spin{animation:none}}
+</style>
+<rect width="880" height="300" rx="12" class="card"/>
+<text x="30" y="36" class="h" style="font-size:17px">How a kill test works</text>
+<text x="30" y="56" class="m">Every idea must beat the simplest existing answer before we build anything.</text>
+
+<!-- step 1: idea -->
+<g class="s1">
+  <rect x="30" y="78" width="180" height="120" rx="10" class="box"/>
+  <circle cx="120" cy="114" r="15" class="ic"/>
+  <path d="M113 130 v8 h14 v-8 M115 144 h10" class="ic"/>
+  <text x="120" y="168" text-anchor="middle" class="h">1. An idea</text>
+  <text x="120" y="186" text-anchor="middle" class="m">a gap found in real issues</text>
+</g>
+<path d="M214 138 h22 m-7 -6 l7 6 l-7 6" class="arr"/>
+<!-- step 2: lock the bar -->
+<g class="s2">
+  <rect x="240" y="78" width="180" height="120" rx="10" class="box"/>
+  <rect x="316" y="112" width="28" height="22" rx="3" class="icf"/>
+  <path class="ic lock" d="M321 112 v-7 a9 9 0 0 1 18 0 v7"/>
+  <text x="330" y="168" text-anchor="middle" class="h">2. Lock the pass mark</text>
+  <text x="330" y="186" text-anchor="middle" class="m">before seeing any data</text>
+</g>
+<path d="M424 138 h22 m-7 -6 l7 6 l-7 6" class="arr"/>
+<!-- step 3: run -->
+<g class="s3">
+  <rect x="450" y="78" width="180" height="120" rx="10" class="box"/>
+  <g class="spin"><circle cx="540" cy="118" r="13" class="ic"/><path d="M540 101 v6 M540 129 v6 M523 118 h6 M551 118 h6 M528 106 l4 4 M548 126 l4 4 M552 106 l-4 4 M532 126 l-4 4" class="ic"/></g>
+  <text x="540" y="168" text-anchor="middle" class="h">3. Run the test</text>
+  <text x="540" y="186" text-anchor="middle" class="m">public data, free GitHub Actions</text>
+</g>
+<path d="M634 138 h22 m-7 -6 l7 6 l-7 6" class="arr"/>
+<!-- step 4: gate -->
+<g class="s4">
+  <rect x="660" y="78" width="190" height="120" rx="10" class="box"/>
+  <path d="M755 100 l20 18 l-20 18 l-20 -18 z" class="ic"/>
+  <text x="755" y="168" text-anchor="middle" class="h">4. The gate</text>
+  <text x="755" y="186" text-anchor="middle" class="m">did it clear the locked mark?</text>
+</g>
+<!-- outcomes -->
+<g class="o1">
+  <rect x="300" y="226" width="250" height="40" rx="20" class="pass"/>
+  <text x="425" y="251" text-anchor="middle" class="pt">PASS  →  build the tool</text>
+</g>
+<g class="o2">
+  <rect x="570" y="226" width="280" height="40" rx="20" class="fail"/>
+  <text x="710" y="251" text-anchor="middle" class="pt">FAIL  →  stop, publish the negative</text>
+</g>
+<path d="M755 200 v20" class="arr"/>
+</svg>
