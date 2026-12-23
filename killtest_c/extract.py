@@ -4,7 +4,7 @@ For every truth site, offsets -4..+4, and every mod code Dorado reports for the
 base there, count valid reads (canonical base called) and modified reads
 (probability >= 0.5). See PROTOCOL_C.md.
 
-    python -m killtest_c.extract BAM SITES.bed OUT.tsv
+    python -m killtest_c.extract BAM SITES.bed REF.fa OUT.tsv [READ_IDS.txt]
 """
 
 import sys
@@ -67,7 +67,7 @@ def read_fasta(path):
     return {k: "".join(v) for k, v in seqs.items()}
 
 
-def count(bam_path, sites, ref):
+def count(bam_path, sites, ref, keep_ids=None):
     valid = defaultdict(int)
     mod = defaultdict(int)
     n = 0
@@ -76,7 +76,7 @@ def count(bam_path, sites, ref):
             if read.is_unmapped or read.is_secondary or read.is_supplementary or read.is_reverse:
                 continue
             positions = sites.get(read.reference_name)
-            if not positions:
+            if not positions or (keep_ids is not None and read.query_name not in keep_ids):
                 continue
             n += 1
             for p, off, code, m in observe(read, positions, ref[read.reference_name]):
@@ -87,9 +87,13 @@ def count(bam_path, sites, ref):
 
 
 def main(argv):
-    bam, bed, fasta, out = argv
+    bam, bed, fasta, out = argv[:4]
+    keep_ids = None
+    if len(argv) > 4:
+        with open(argv[4]) as fh:
+            keep_ids = {line.strip() for line in fh if line.strip()}
     sites, ref = read_sites(bed), read_fasta(fasta)
-    valid, mod, n = count(bam, sites, ref)
+    valid, mod, n = count(bam, sites, ref, keep_ids)
     with open(out, "w") as fh:
         fh.write("oligo\tpos\toffset\tbase\tcode\tvalid\tmodified\n")
         for oligo, ps in sorted(sites.items()):
