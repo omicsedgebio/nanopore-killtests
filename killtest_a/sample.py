@@ -10,10 +10,12 @@ candidate m6A sites). Streams the public BAM by HTTPS range requests; nothing el
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import subprocess
 import sys
 import tempfile
+import time
 from collections import defaultdict
 
 import pysam
@@ -24,6 +26,22 @@ from .genes import read_counts
 TARGET = {"DRB": 300, "RNA": 1200}
 MIN_MAPQ = 10
 M6A_PROB = 0.5
+RETRIES = 5
+
+
+def retry(fn, *args, what="step"):
+    """Run fn with retries: public S3 reads occasionally fail transiently."""
+    for attempt in range(1, RETRIES + 1):
+        try:
+            return fn(*args)
+        except (OSError, RuntimeError, subprocess.CalledProcessError) as e:
+            if attempt == RETRIES:
+                raise
+            print(f"{what}: attempt {attempt} failed ({e}); retrying", file=sys.stderr)
+            time.sleep(10 * attempt)
+    return None
+
+
 FIELDS = ["unit", "read_id", "set", "feature", "pt", "pa_end", "ns", "du", "t_hours", "ch", "mx", "er", "qs",
           "qlen", "speed", "barcode", "flowcell"]
 
@@ -86,25 +104,44 @@ def sample_genes(unit, bam_url, genes_bed, cand, frac, max_genes):
     kept: dict[str, dict] = {}
     seen: dict[str, int] = defaultdict(int)
     calls: dict[str, list] = {}
+    with open(genes_bed) as fh:
+        genes = [ln.rstrip("\n").split("\t") for ln in fh]
     with pysam.AlignmentFile(bam_url, "rb") as bam:
         rgs = rg_info(bam.header.to_dict())
-        with open(genes_bed) as fh:
-            genes = [ln.rstrip("\n").split("\t") for ln in fh]
-        for chrom, s, e, gid, _, strand in genes[: max_genes or None]:
-            rev = strand == "-"
-            for read in bam.fetch(chrom, int(s), int(e)):
+
+    handle: dict[str, pysam.AlignmentFile | None] = {"bam": None}
+
+    def one_gene(chrom, s, e, gid, strand):
+        # a gene is read completely or not at all, so a retry never double-counts;
+        # the connection is reopened only after a failure
+        rev = strand == "-"
+        got = []
+        try:
+            if handle["bam"] is None:
+                handle["bam"] = pysam.AlignmentFile(bam_url, "rb")
+            for read in handle["bam"].fetch(chrom, int(s), int(e)):
                 if read.is_unmapped or read.is_secondary or read.is_supplementary or read.mapping_quality < MIN_MAPQ:
                     continue
-                if read.is_reverse != rev:
+                if read.is_reverse != rev or hash_unit(read.query_name) >= frac:
                     continue
-                if hash_unit(read.query_name) >= frac:
-                    continue
-                seen[read.query_name] += 1
-                if read.query_name in kept:
-                    continue
-                kept[read.query_name] = features(read, rgs, unit, "gene", gid)
                 sites = cand.get((chrom, strand), set())
-                calls[read.query_name] = [(f"{chrom}:{r}:{strand}", v) for r, v in m6a_calls(read, sites)]
+                got.append((read.query_name, features(read, rgs, unit, "gene", gid),
+                            [(f"{chrom}:{r}:{strand}", v) for r, v in m6a_calls(read, sites)]))
+        except (OSError, RuntimeError):
+            if handle["bam"] is not None:
+                handle["bam"].close()
+            handle["bam"] = None
+            raise
+        return got
+
+    for chrom, s, e, gid, _, strand in genes[: max_genes or None]:
+        for rid, feat, cl in retry(one_gene, chrom, s, e, gid, strand, what=f"gene {gid}"):
+            seen[rid] += 1
+            if rid not in kept:
+                kept[rid] = feat
+                calls[rid] = cl
+    if handle["bam"] is not None:
+        handle["bam"].close()
     dup = {r for r, n in seen.items() if n > 1}
     return [v for r, v in kept.items() if r not in dup], {r: v for r, v in calls.items() if r not in dup}, rgs
 
@@ -118,13 +155,21 @@ def sample_sirv(unit, bam_url, sirv_fa, rgs, kit, max_sirv):
         with open(fq, "w") as out:
             fqp = subprocess.Popen(["samtools", "fastq", "-T", tags, "-"], stdin=view.stdout, stdout=subprocess.PIPE,
                                    text=True)
-            for i, line in enumerate(fqp.stdout):
-                if max_sirv and i >= 4 * max_sirv:
+            n_lines = 0
+            for line in fqp.stdout:
+                if max_sirv and n_lines >= 4 * max_sirv:
                     break
                 out.write(line)
+                n_lines += 1
             fqp.stdout.close()
+            if max_sirv:
+                view.kill()
             fqp.wait()
-            view.kill()
+            view.wait()
+            # a broken stream must fail loudly: unmapped reads are in time order, so a silent
+            # truncation would bias the spike-ins toward early run hours
+            if not max_sirv and (view.returncode != 0 or fqp.returncode != 0):
+                raise RuntimeError(f"unmapped-read stream failed (view {view.returncode}, fastq {fqp.returncode})")
         with open(sam, "w") as out:
             subprocess.run(["minimap2", "-y", "-ax", "splice", "-uf", "-k14", "--secondary=no", "-t", "4", sirv_fa, fq],
                            stdout=out, stderr=subprocess.DEVNULL, check=True)
@@ -136,7 +181,7 @@ def sample_sirv(unit, bam_url, sirv_fa, rgs, kit, max_sirv):
                 if read.reference_name.startswith("ERCC"):
                     continue
                 rows.append(features(read, rgs, unit, "sirv", read.reference_name))
-    return rows
+    return rows, n_lines // 4
 
 
 def main() -> None:
@@ -154,7 +199,7 @@ def main() -> None:
     urls = unit_urls(a.unit)
     with open(a.genes) as fh:
         gids = [ln.split("\t")[3] for ln in fh]
-    counts = read_counts(urls["gene_counts"])
+    counts = retry(read_counts, urls["gene_counts"], what="gene_counts")
     total = sum(counts.get(g, 0.0) for g in gids)
     frac = min(1.0, TARGET[kit] * len(gids) / total) if total else 1.0
     print(f"{a.unit}: {len(gids)} genes, {total:.0f} expected reads, keep fraction {frac:.4f}", file=sys.stderr)
@@ -168,12 +213,18 @@ def main() -> None:
         try:
             rows, calls, rgs = sample_genes(a.unit, urls["bam"], genes, cand, frac, a.max_genes)
             print(f"{a.unit}: {len(rows)} gene reads", file=sys.stderr)
-            rows += sample_sirv(a.unit, urls["bam"], sirv_fa, rgs, kit, a.max_sirv)
+            sirv_rows, n_unmapped = retry(sample_sirv, a.unit, urls["bam"], sirv_fa, rgs, kit, a.max_sirv,
+                                          what="unmapped reads")
+            n_gene = len(rows)
+            rows += sirv_rows
             print(f"{a.unit}: {sum(r['set'] == 'sirv' for r in rows)} SIRV reads", file=sys.stderr)
         finally:
             os.chdir(here)
     a.outdir = outdir
     os.makedirs(a.outdir, exist_ok=True)
+    with open(os.path.join(a.outdir, f"{a.unit}.stats.json"), "w") as fh:
+        json.dump({"unit": a.unit, "keep_fraction": frac, "gene_reads": n_gene, "unmapped_streamed": n_unmapped,
+                   "sirv_reads": len(rows) - n_gene}, fh)
     with open(os.path.join(a.outdir, f"{a.unit}.reads.tsv"), "w") as fh:
         fh.write("\t".join(FIELDS) + "\n")
         fh.writelines("\t".join("NA" if r[k] is None else str(r[k]) for k in FIELDS) + "\n" for r in rows)
