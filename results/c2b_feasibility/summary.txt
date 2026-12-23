@@ -1,0 +1,8 @@
+F1_reads: pass
+F2_mapped: pass
+F3_coordinates: pass
+F4_depth: pass
+F5_time: pass
+F6_mod_tags: pass
+mapped 54.1%; projected share of clustered sites at depth 200: 100.0%; 0.2 h needed
+FEASIBLE

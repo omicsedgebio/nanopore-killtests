@@ -27,7 +27,7 @@
 | B | How much RNA modification is missed when the base itself is misread? | ❌ done: too little to matter ([result](#test-b-result)) |
 | C | Are some modification calls just "echoes" of a real one next door? | ❌ done: echoes are real, but no better flagger ([result](#test-c-result)) |
 | C2a | Do Dorado's newer (v2) modification models remove those echoes? | ⚠️ done: only slightly smaller, still there ([result](#test-c2a-result)) |
-| C2b | Can public human rRNA data, where real modifications sit side by side, test an echo flagger against the simple rule? | ⏳ feasibility check first ([FEASIBILITY_C2b.md](FEASIBILITY_C2b.md)); free Colab GPU: [notebook](notebooks/killtest_c2b_feasibility_colab.ipynb) · [open in Colab](https://colab.research.google.com/github/omicsedgebio/nanopore-killtests/blob/main/notebooks/killtest_c2b_feasibility_colab.ipynb) |
+| C2b | Can public human rRNA data, where real modifications sit side by side, test an echo flagger against the simple rule? | ✅ feasible: all 6 gates passed on one liver run ([gates](FEASIBILITY_C2b.md), [result](results/c2b_feasibility/summary.txt)); test itself not yet designed. Feasibility notebook: [notebook](notebooks/killtest_c2b_feasibility_colab.ipynb) · [open in Colab](https://colab.research.google.com/github/omicsedgebio/nanopore-killtests/blob/main/notebooks/killtest_c2b_feasibility_colab.ipynb) |
 
 ---
 
