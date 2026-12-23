@@ -1,0 +1,18 @@
+[project]
+name = "omics-nanopore-killtests"
+version = "0.0.0"
+requires-python = ">=3.11"
+dependencies = ["pysam>=0.22", "numpy>=1.26", "pandas>=2.1", "scipy>=1.11"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.5"]
+
+[tool.setuptools]
+packages = ["killtest_a"]
+
+[tool.ruff]
+line-length = 140
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM"]

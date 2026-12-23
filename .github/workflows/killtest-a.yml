@@ -1,0 +1,131 @@
+name: killtest-a
+# Kill test A (PROTOCOL_A.md): run conditions / barcodes vs direct RNA measurements.
+# Public ONT open data only, streamed by HTTPS; stores only per-read feature tables and filtered site tables.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: killtest-a
+  cancel-in-progress: false
+env:
+  UNITS: '["DRB1_bc01","DRB1_bc02","DRB1_bc03","DRB1_bc04","DRB2_bc01","DRB2_bc02","DRB2_bc03","DRB2_bc04","RNA1","RNA2"]'
+jobs:
+  prep:
+    runs-on: ubuntu-latest
+    outputs:
+      units: ${{ env.UNITS }}
+    defaults:
+      run:
+        shell: bash -el {0}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-name: kt
+          create-args: python=3.11 pysam numpy pandas scipy
+          condarc: |
+            channels: [conda-forge, bioconda]
+            channel_priority: strict
+      - run: pip install --no-deps -e .
+      - name: Gene set and SIRV reference
+        run: |
+          mkdir -p prep
+          curl -sSf -o prep/gencode.gtf.gz https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_49/gencode.v49.basic.annotation.gtf.gz
+          python -m killtest_a.genes prep/gencode.gtf.gz prep/genes.bed
+          curl -sSfL -o sirv.zip https://www.lexogen.com/wp-content/uploads/2021/06/SIRV_Set4_Norm_Sequences_20210507.zip
+          unzip -q sirv.zip -d sirvz
+          cp sirvz/*/SIRV_ERCC_longSIRV_multi-fasta_20210507.fasta prep/sirv.fa
+          sha256sum prep/genes.bed prep/sirv.fa prep/gencode.gtf.gz | tee prep/inputs.sha256
+          rm prep/gencode.gtf.gz
+      - uses: actions/upload-artifact@v4
+        with: {name: prep, path: prep/}
+  sites:
+    needs: prep
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        unit: ${{ fromJSON(needs.prep.outputs.units) }}
+    defaults:
+      run:
+        shell: bash -el {0}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-name: kt
+          create-args: python=3.11 pysam numpy pandas scipy
+          condarc: |
+            channels: [conda-forge, bioconda]
+            channel_priority: strict
+      - run: pip install --no-deps -e .
+      - uses: actions/download-artifact@v4
+        with: {name: prep, path: prep}
+      - name: Stream bedMethyl and keep m6A sites in selected genes
+        run: |
+          set -o pipefail
+          URL=$(python -c "from killtest_a.common import unit_urls; print(unit_urls('${{ matrix.unit }}')['bedmethyl'])")
+          mkdir -p sites
+          curl -sSf --retry 5 "$URL" | gzip -dc | awk -F'\t' '$4=="a" && $10>=30' \
+            | python -m killtest_a.sites prep/genes.bed sites/${{ matrix.unit }}.sites.tsv
+      - uses: actions/upload-artifact@v4
+        with: {name: 'sites-${{ matrix.unit }}', path: sites/}
+  sample:
+    needs: [prep, sites]
+    if: always() && needs.prep.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        unit: ${{ fromJSON(needs.prep.outputs.units) }}
+    defaults:
+      run:
+        shell: bash -el {0}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-name: kt
+          create-args: python=3.11 pysam numpy pandas scipy samtools htslib minimap2
+          condarc: |
+            channels: [conda-forge, bioconda]
+            channel_priority: strict
+      - run: pip install --no-deps -e .
+      - uses: actions/download-artifact@v4
+        with: {name: prep, path: prep}
+      - uses: actions/download-artifact@v4
+        with: {name: sites-RNA1, path: sites}
+      - name: Candidate m6A sites (RNA rep1, valid coverage >= 100, >= 10% modified)
+        run: awk -F'\t' 'NR==1 || ($4>=100 && $5/$4>=0.10)' sites/RNA1.sites.tsv > prep/candidates.tsv && wc -l prep/candidates.tsv
+      - name: Sample reads
+        run: python -m killtest_a.sample ${{ matrix.unit }} prep/genes.bed prep/candidates.tsv prep/sirv.fa reads
+      - uses: actions/upload-artifact@v4
+        with: {name: 'reads-${{ matrix.unit }}', path: reads/}
+  analyze:
+    needs: [sites, sample]
+    if: always()
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash -el {0}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-name: kt
+          create-args: python=3.11 pysam numpy pandas scipy
+          condarc: |
+            channels: [conda-forge, bioconda]
+            channel_priority: strict
+      - run: pip install --no-deps -e .
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'reads-*', path: reads, merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'sites-*', path: sites, merge-multiple: true}
+      - run: ls -la reads sites
+      - run: python -m killtest_a.analyze reads sites results | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: {name: results, path: results/}
