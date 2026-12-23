@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 400" width="880" height="400" role="img" aria-labelledby="t d">
+<title id="t">Kill test B result, from the real data</title>
+<desc id="d">Results from run 51234501154. Error in the measured modification level (median absolute error, percentage points) for five methods on held-out synthetic sites. Inosine: standard 3.6, count miscalls 2.2, standard calibrated 2.9, count miscalls calibrated 1.9, new miscall-aware method 1.6. Pseudouridine: 3.1, 2.7, 3.1, 2.5, 2.3. The new method needed to cut the best baseline's error by 30 percent; it cut it by 15 and 8 percent. Only 2.5 percent of inosine reads and 1.3 percent of pseudouridine reads were miscalled at a typical site.</desc>
+<style>
+  :root{--bg:#ffffff;--ink:#1f2328;--muted:#59636e;--line:#d1d9e0;--blue:#33568f;--orange:#b0501c;--grey:#8c959f;--green:#1a7f37}
+  @media (prefers-color-scheme:dark){:root{--bg:#0d1117;--ink:#e6edf3;--muted:#9198a1;--line:#3d444d;--blue:#6f9ad6;--orange:#e0824f;--grey:#6e7681;--green:#3fb950}}
+  text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;fill:var(--ink)}
+  .card{fill:var(--bg);stroke:var(--line)}
+  .h{font-size:15px;font-weight:700}
+  .m{font-size:12.5px;fill:var(--muted)}
+  .s{font-size:12.5px}
+  .tag{font-size:11px;font-weight:700;fill:var(--green);letter-spacing:.05em}
+  .base{fill:var(--grey)} .new{fill:var(--orange)}
+  .goal{stroke:var(--blue);stroke-width:2;stroke-dasharray:4 3}
+  .bar{transform-box:fill-box;transform-origin:left center;transform:scaleX(0);animation:grow 1s ease-out forwards}
+  @keyframes grow{to{transform:scaleX(1)}}
+  @media (prefers-reduced-motion:reduce){.bar{animation:none;transform:none}}
+</style>
+<rect width="880" height="400" rx="12" class="card"/>
+<text x="30" y="36" class="h" style="font-size:17px">Result: the new method is only slightly better. FAIL.</text>
+<text x="30" y="56" class="m">Error in the measured modification level, held-out sites (median, percentage points). Shorter is better.</text>
+<text x="850" y="36" text-anchor="end" class="tag">REAL DATA · RUN 51234501154</text>
+
+<!-- scale: 100 px per percentage point, bars start at x=250 -->
+<g transform="translate(30 80)">
+  <text x="0" y="14" class="h">Inosine</text>
+  <text x="120" y="14" class="m">misread as G at a typical site: 2.5% of reads</text>
+  <text x="0" y="42" class="s">Standard count</text><rect x="220" y="29" width="360" height="18" rx="3" class="bar base" style="animation-delay:.2s"/><text x="588" y="42" class="s">3.6</text>
+  <text x="0" y="66" class="s">Count miscalls too</text><rect x="220" y="53" width="220" height="18" rx="3" class="bar base" style="animation-delay:.3s"/><text x="448" y="66" class="s">2.2</text>
+  <text x="0" y="90" class="s">Standard, calibrated</text><rect x="220" y="77" width="290" height="18" rx="3" class="bar base" style="animation-delay:.4s"/><text x="518" y="90" class="s">2.9</text>
+  <text x="0" y="114" class="s">Miscalls, calibrated (best)</text><rect x="220" y="101" width="190" height="18" rx="3" class="bar base" style="animation-delay:.5s"/><text x="418" y="114" class="s">1.9</text>
+  <text x="0" y="138" class="s" style="font-weight:700">New method</text><rect x="220" y="125" width="160" height="18" rx="3" class="bar new" style="animation-delay:.8s"/><text x="388" y="138" class="s" style="font-weight:700">1.6  (−15%)</text>
+  <line x1="353" y1="122" x2="353" y2="148" class="goal"/><text x="560" y="138" class="m">dashed line = pass mark (−30%)</text>
+</g>
+
+<g transform="translate(30 240)">
+  <text x="0" y="14" class="h">Pseudouridine</text>
+  <text x="135" y="14" class="m">misread as C at a typical site: 1.3% of reads</text>
+  <text x="0" y="42" class="s">Standard count</text><rect x="220" y="29" width="310" height="18" rx="3" class="bar base" style="animation-delay:1.1s"/><text x="538" y="42" class="s">3.1</text>
+  <text x="0" y="66" class="s">Count miscalls too</text><rect x="220" y="53" width="270" height="18" rx="3" class="bar base" style="animation-delay:1.2s"/><text x="498" y="66" class="s">2.7</text>
+  <text x="0" y="90" class="s">Standard, calibrated</text><rect x="220" y="77" width="310" height="18" rx="3" class="bar base" style="animation-delay:1.3s"/><text x="538" y="90" class="s">3.1</text>
+  <text x="0" y="114" class="s">Miscalls, calibrated (best)</text><rect x="220" y="101" width="250" height="18" rx="3" class="bar base" style="animation-delay:1.4s"/><text x="478" y="114" class="s">2.5</text>
+  <text x="0" y="138" class="s" style="font-weight:700">New method</text><rect x="220" y="125" width="230" height="18" rx="3" class="bar new" style="animation-delay:1.7s"/><text x="458" y="138" class="s" style="font-weight:700">2.3  (−8%)</text>
+  <line x1="395" y1="122" x2="395" y2="148" class="goal"/>
+</g>
+</svg>

@@ -4,6 +4,7 @@
 
 <p align="center">
   <img alt="Test A: no batch effect" src="https://img.shields.io/badge/test%20A-no%20batch%20effect-1a7f37">
+  <img alt="Test B: fail" src="https://img.shields.io/badge/test%20B-fail-56607a">
   <img alt="Public data only" src="https://img.shields.io/badge/data-public%20only-0a6b67">
   <a href="LICENSE"><img alt="MIT licence" src="https://img.shields.io/badge/licence-MIT-56607a"></a>
 </p>
@@ -21,7 +22,7 @@
 | Test | Question in plain words | Status |
 |---|---|---|
 | **A** | When the *same* RNA is sequenced, do barcodes or run conditions change the measurements? | ✅ done: no barcode or run effect ([result](#result)) |
-| B | How much RNA modification is missed when the base itself is misread? | planned |
+| B | How much RNA modification is missed when the base itself is misread? | ❌ done: too little to matter ([result](#test-b-result)) |
 | C | Are some modification calls just "echoes" of a real one next door? | planned |
 
 ---
@@ -99,6 +100,43 @@ The full rules are in **[PROTOCOL_A.md](PROTOCOL_A.md)**, committed before any a
 
 ---
 
+## Test B: does counting misread bases fix modification levels?
+
+### Why ask?
+
+Dorado only looks for inosine at positions it reads as A, and for pseudouridine at positions it reads as U. But inosine is often read as **G**, and pseudouridine as **C**. Those reads drop out of the count, so the measured modification level can come out too low. ONT confirmed this and knew of no fix ([dorado#1615](https://github.com/nanoporetech/dorado/issues/1615)).
+
+### The design
+
+ONT released synthetic RNAs where every copy is modified at known sites, plus matching unmodified copies. We mix reads from the two in known proportions (0%, 10%, … 100%) and ask each method to recover the proportion. Five methods compete:
+
+- the **standard count** (what modkit-style tools report),
+- the standard count **plus the misread bases**,
+- both of those, **calibrated** on separate training RNAs,
+- a **new method** that uses every read, including misread ones, in a simple statistical model.
+
+Methods are scored only on RNAs held back from training. The rules were locked before any reads were opened: **[PROTOCOL_B.md](PROTOCOL_B.md)** ([8ee4e64](https://github.com/omicsedgebio/nanopore-killtests/commit/8ee4e64)). To pass, the problem has to be real (at least 5% of modified reads misread at a typical site), and the new method has to cut the best other method's error by at least 30%.
+
+### Test B result
+
+<p align="center">
+  <img src="docs/img/test-b-result.svg" width="820" alt="Results from the real data. Error in the measured modification level for five methods. Inosine: standard 3.6 points, count miscalls 2.2, standard calibrated 2.9, miscalls calibrated 1.9, new method 1.6, which is 15 percent better where 30 percent was needed. Pseudouridine: 3.1, 2.7, 3.1, 2.5 and 2.3, 8 percent better.">
+</p>
+
+**FAIL. The problem is real but small with the current models.** At a typical site only 2.5% of inosine reads were misread as G, and 1.3% of pseudouridine reads as C, below the 5% mark. The standard count was already within about 3–4 percentage points of the truth. The new method cut the best other method's error by 15% (inosine) and 8% (pseudouridine), well short of 30%. Simply adding the misread bases to the count gets most of the way.
+
+One thing worth knowing (seen after the test, not part of its rules): the misreads cluster in certain sequence contexts. For inosine, 19 of 256 sites had a quarter or more of their reads misread, and one had 84%. At those sites the standard count will undercount noticeably.
+
+**Decision: we do not build a stoichiometry tool.** These are man-made RNAs, so real samples could behave differently, but that would need its own test.
+
+| | Data |
+|---|---|
+| Run | [51234501154](https://github.com/omicsedgebio/nanopore-killtests/actions/runs/51234501154) (code [2b35f44](https://github.com/omicsedgebio/nanopore-killtests/commit/2b35f44)) |
+| Reads | about 2.1–2.4 million read observations at the known sites per sample; 128 training and 128 test sites per modification |
+| Full numbers | `results_B.json` and per-site counts in the run's `results-b` artifact |
+
+---
+
 ## Words used here
 
 | Word | Meaning |
@@ -109,6 +147,8 @@ The full rules are in **[PROTOCOL_A.md](PROTOCOL_A.md)**, committed before any a
 | Translocation speed | How fast the RNA strand moves through the pore (about 115 bases per second in a quick check of this data) |
 | Median | The middle value: half the reads are above it, half below |
 | Spike-in | A known, man-made RNA added to a sample as a control |
+| Modification level | The share of copies of an RNA that carry a chemical modification at one position (also called stoichiometry) |
+| Inosine, pseudouridine | Two common RNA modifications; inosine is read like G, pseudouridine looks a lot like U |
 
 ## Why kill tests?
 
@@ -117,11 +157,15 @@ Our previous nanopore idea, [StableCall](https://github.com/omicsedgebio/stablec
 ## How it runs
 
 ```
-GitHub Actions
+GitHub Actions, test A
   prep     pick ~300 genes, fetch the spike-in reference
   sites    stream ONT's m6A tables, keep sites in those genes      × 10 files
   sample   stream read slices from ONT's BAM files over HTTPS      × 10 files
   analyze  apply the locked rules, write the verdict
+
+GitHub Actions, test B
+  extract  count what each read shows at every known site          × 4 files
+  analyze  mix reads, score five methods, write the verdict
 ```
 
 No large files are stored. Only small per-read tables are kept as run artifacts.
@@ -138,5 +182,6 @@ pytest -q
 - Oxford Nanopore Technologies open data, `s3://ont-open-data/UHRR_HG002_2026.06/` (Dorado 2.0.0, `rna004_sup@v6.0.0`)
 - Lexogen SIRV Set 4 sequences (spike-in reference)
 - GENCODE release 49 gene annotation
+- Oxford Nanopore Technologies open data, `s3://ont-open-data/rna-mod-validation-all5mer-2026.07/` (synthetic all-5-mer RNAs, Dorado 2.0.0, v6 SUP with modification models)
 
 Part of [OmicsEdge](https://www.omicsedge.bio). MIT licence.
