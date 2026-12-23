@@ -1,0 +1,79 @@
+name: killtest-c
+# Kill test C (PROTOCOL_C.md): neighbour "echo" modification calls.
+# Public ONT open data only (seven ~0.1 GB BAMs). Stores only per-position call counts.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: killtest-c
+  cancel-in-progress: false
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - {sample: m6A, target: m6A, ref: A}
+          - {sample: control_A, target: m6A, ref: A}
+          - {sample: Inosine, target: Inosine, ref: A}
+          - {sample: control_A, target: Inosine, ref: A}
+          - {sample: m5C, target: m5C, ref: C}
+          - {sample: control_C, target: m5C, ref: C}
+          - {sample: pseU, target: pseU, ref: U}
+          - {sample: control_U, target: pseU, ref: U}
+    defaults:
+      run:
+        shell: bash -elo pipefail {0}
+    env:
+      BASE: https://ont-open-data.s3.amazonaws.com/rna-mod-validation-all5mer-2026.07
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-name: kt
+          create-args: python=3.11 pysam numpy scipy samtools htslib
+          condarc: |
+            channels: [conda-forge, bioconda]
+            channel_priority: strict
+      - run: pip install --no-deps -e .
+      - name: Download BAM and truth sites
+        run: |
+          curl -sSf --retry 5 --retry-all-errors --retry-delay 30 -o in.bam "$BASE/basecalls/${{ matrix.sample }}.bam"
+          curl -sSf --retry 5 --retry-all-errors --retry-delay 30 -o sites.bed "$BASE/references/${{ matrix.target }}_positions.bed"
+          curl -sSf --retry 5 --retry-all-errors --retry-delay 30 -o ref.fa "$BASE/references/${{ matrix.ref }}_reference.fasta"
+          samtools quickcheck in.bam
+          sha256sum in.bam sites.bed ref.fa | tee ${{ matrix.sample }}.${{ matrix.target }}.inputs.sha256
+          wc -l sites.bed
+      - name: Count calls around truth sites
+        run: |
+          mkdir -p counts
+          python -m killtest_c.extract in.bam sites.bed ref.fa counts/${{ matrix.sample }}.${{ matrix.target }}.counts.tsv
+          cp ${{ matrix.sample }}.${{ matrix.target }}.inputs.sha256 counts/
+          wc -l counts/*.tsv
+      - uses: actions/upload-artifact@v4
+        with: {name: 'counts-${{ matrix.sample }}-${{ matrix.target }}', path: counts/}
+  analyze:
+    needs: extract
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash -elo pipefail {0}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-name: kt
+          create-args: python=3.11 pysam numpy scipy samtools htslib
+          condarc: |
+            channels: [conda-forge, bioconda]
+            channel_priority: strict
+      - run: pip install --no-deps -e .
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'counts-*', path: counts, merge-multiple: true}
+      - run: ls -la counts
+      - run: python -m killtest_c.analyze counts results | tee -a "$GITHUB_STEP_SUMMARY"
+      - run: cp counts/*.tsv counts/*.sha256 results/
+      - uses: actions/upload-artifact@v4
+        with: {name: results-c, path: results/}
