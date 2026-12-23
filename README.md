@@ -3,7 +3,7 @@
 <p align="center"><strong>Small, honest experiments that decide whether a nanopore tool is worth building, before we build it.</strong></p>
 
 <p align="center">
-  <img alt="Test A: running" src="https://img.shields.io/badge/test%20A-running-b0501c">
+  <img alt="Test A: no batch effect" src="https://img.shields.io/badge/test%20A-no%20batch%20effect-1a7f37">
   <img alt="Public data only" src="https://img.shields.io/badge/data-public%20only-0a6b67">
   <a href="LICENSE"><img alt="MIT licence" src="https://img.shields.io/badge/licence-MIT-56607a"></a>
 </p>
@@ -20,7 +20,7 @@
 
 | Test | Question in plain words | Status |
 |---|---|---|
-| **A** | When the *same* RNA is sequenced, do barcodes or run conditions change the measurements? | ⏳ running |
+| **A** | When the *same* RNA is sequenced, do barcodes or run conditions change the measurements? | ✅ done: no barcode or run effect ([result](#result)) |
 | B | How much RNA modification is missed when the base itself is misread? | planned |
 | C | Are some modification calls just "echoes" of a real one next door? | planned |
 
@@ -76,7 +76,26 @@ The full rules are in **[PROTOCOL_A.md](PROTOCOL_A.md)**, committed before any a
 
 ### Result
 
-**Running now.** The verdict, and figures drawn from the real data, will appear here, whether the test passes or fails.
+<p align="center">
+  <img src="docs/img/test-a-result.svg" width="820" alt="Results from the real data. Barcode, pore well, time in run and kit clear none of the pass marks: for example 0 of 302 genes shift by barcode and all four barcodes measure the 30-nucleotide spike-in at 28 nt. Read speed clears the gene poly(A) mark in every gene: fast reads have tails 41 nt (barcoded) and 50 nt (standard kit) longer than slow reads, while the spike-in ruler moves only 1 to 2 nt.">
+</p>
+
+**In short: barcoding and run conditions did not change the measurements.** The four barcodes, the four pore wells, early versus late in the run, and barcoded versus standard kit all gave the same poly(A) tails and the same m6A levels, within the pass marks, on both flow cells. All four barcodes measured the 30-nt spike-in ruler at 28 nt.
+
+**One mark was cleared, by read speed.** Within every gene, the fastest third of reads had longer poly(A) estimates than the slowest third (median +41 nt barcoded, +50 nt standard kit). By the locked rules this makes the formal verdict **PASS**. But it does not support the tool the test was for:
+
+- It is a difference **between reads**, not between barcodes or runs. A tool that audits barcodes or runs would have nothing to flag here.
+- The spike-in ruler, whose tails are all the same length, moves only 1–2 nt with speed. So the tail estimate is not simply thrown off by speed.
+- A follow-up check (not pre-registered; 10,084 reads from 6 genes) found that fast reads also have longer tails in the **raw signal** (+26%), while the speed correction inside the basecaller adds about 13%. This points mostly to real differences between molecules rather than a measuring error. We have not checked whether earlier studies describe it, so we make no new claim here.
+
+**Decision: we do not build a barcode or run audit tool.** The barcoded kit looks equivalent to the standard kit on this data. Next is test B.
+
+| | Data |
+|---|---|
+| Run | [51225415217](https://github.com/omicsedgebio/nanopore-killtests/actions/runs/51225415217) (code [6f16cba](https://github.com/omicsedgebio/nanopore-killtests/commit/6f16cba)) |
+| Reads | ~90,000 gene reads per barcode, ~360,000 per standard-kit flow cell, 100k–130k spike-in reads per barcode |
+| Checks | every file read to the end; reads span the full 72-hour run |
+| Full numbers | `results.json` and the per-factor tables in the run's `results` artifact |
 
 ---
 
